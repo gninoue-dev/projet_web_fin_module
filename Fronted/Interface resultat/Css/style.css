@@ -91,3 +91,19 @@ footer {
   margin-top: 10px;
   background: #1e293b;
 }
+/* Détail des réponses et correction */
+[hidden] { display: none !important; }
+button { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; background: #2563eb; color: white; margin-top: 12px; font-size: 1rem; }
+button:focus-visible, input:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.card { min-width: 0; overflow-wrap: anywhere; }
+.details { grid-column: 1 / -1; }
+.details .bar { margin-top: 22px; }
+.details .bar p { margin-bottom: 6px; }
+.points { color: #38bdf8; font-weight: bold; }
+.choix { color: #94a3b8; margin-top: 6px; }
+.choisi { color: white; font-weight: bold; }
+.anomalie { color: #fca5a5; }
+blockquote { margin-top: 8px; padding: 10px 14px; background: #0f172a; border-left: 3px solid #38bdf8; white-space: pre-wrap; }
+.saisie { display: block; margin-top: 8px; }
+.saisie input { width: 80px; padding: 8px; border-radius: 6px; border: none; }
+@media (max-width: 800px) { .container { grid-template-columns: 1fr; } }

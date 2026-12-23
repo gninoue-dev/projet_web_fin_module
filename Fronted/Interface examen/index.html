@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Examen Sécurisé - Plateforme IA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen - ExamSecure</title>
   <link rel="stylesheet" href="Css/style.css">
     <link rel="stylesheet" href="../animations.css">
 </head>
@@ -10,18 +11,36 @@
 
 <!-- HEADER -->
 <header class="header">
-  <h1>🎓 Plateforme d’Examen Sécurisée</h1>
+  <h1>🎓 <span id="titre">Chargement...</span></h1>
   <p>Système hybride anti-triche avec surveillance IA</p>
 </header>
 
+<!-- CONSIGNES -->
+<div class="container" id="consignes" hidden>
+  <div class="panel">
+    <h2>📋 Avant de commencer</h2>
+    <p id="description"></p>
+    <ul class="regles">
+      <li>Vous avez <strong><span id="duree"></span> minutes</strong>. Le temps continue même si vous fermez la page.</li>
+      <li>Une seule copie par candidat. Vos réponses s'enregistrent toutes seules.</li>
+      <li>Quitter la fenêtre, copier, coller ou sortir du plein écran est signalé.</li>
+      <li>La caméra vérifie votre visage dans votre navigateur : aucune image n'est envoyée.</li>
+    </ul>
+    <p class="warning" id="sansEmpreinte" hidden>Aucune empreinte faciale enregistrée : seule la présence d'un visage sera vérifiée.</p>
+    <button id="commencer">Commencer l'examen</button>
+  </div>
+</div>
+
+<div id="alerte" class="alerte" role="alert" hidden></div>
+
 <!-- MAIN -->
-<div class="container">
+<div class="container" id="epreuve" hidden>
 
   <!-- CAMERA / FACE VERIFICATION -->
   <div class="panel camera-panel">
     <h2>🧠 Vérification du candidat</h2>
 
-    <video id="video" autoplay muted></video>
+    <video id="video" autoplay playsinline muted></video>
 
     <div class="status">
       <p id="faceStatus">⏳ Initialisation de la reconnaissance faciale...</p>
@@ -39,17 +58,20 @@
       ⏱ Temps restant : <span id="time">30:00</span>
     </div>
 
-    <div class="question-box">
-      <h2>Question 1</h2>
-      <p>Expliquez le rôle d’un système d’exploitation dans un ordinateur.</p>
+    <div class="sommaire" id="sommaire"></div>
 
-      <textarea placeholder="Tapez votre réponse ici..."></textarea>
+    <div class="question-box">
+      <h2 id="numero"></h2>
+      <p id="enonce"></p>
+      <div id="reponse"></div>
     </div>
+    <p id="etat" role="status">Vos réponses s'enregistrent automatiquement.</p>
 
     <div class="navigation">
-      <button onclick="prevQuestion()">⬅ Précédent</button>
-      <button onclick="nextQuestion()">Suivant ➡</button>
+      <button id="precedent">⬅ Précédent</button>
+      <button id="suivant">Suivant ➡</button>
     </div>
+    <button id="rendre">Rendre ma copie</button>
 
   </div>
 
@@ -60,6 +82,7 @@
   <p>© 2026 - Plateforme d’évaluation sécurisée</p>
 </footer>
 
-<script src="exam.js"></script>
+<script src="../commun.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

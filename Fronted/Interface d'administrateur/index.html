@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - Plateforme d'Examen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - ExamSecure</title>
     <link rel="stylesheet" href="Css/style.css">
     <link rel="stylesheet" href="../animations.css">
 </head>
@@ -10,12 +11,12 @@
 
 <div class="sidebar">
     <h2>Admin Panel</h2>
-    <ul>
-        <li>Dashboard</li>
-        <li>Étudiants</li>
-        <li>Examens</li>
-        <li>Surveillance IA</li>
-        <li>Paramètres</li>
+    <ul id="menu">
+        <li><button data-section="dashboard">Dashboard</button></li>
+        <li><button data-section="etudiants">Étudiants</button></li>
+        <li><button data-section="examens">Examens</button></li>
+        <li><button data-section="surveillance">Surveillance</button></li>
+        <li><button data-section="parametres">Paramètres</button></li>
     </ul>
 </div>
 
@@ -25,33 +26,65 @@
         <h1>Tableau de bord administrateur</h1>
         <p>Système d’évaluation hybride anti-triche</p>
     </header>
+    <p id="message" role="status"></p>
 
-    <section class="cards">
-        <div class="card">
-            <h3>Étudiants</h3>
-            <p id="studentsCount">120</p>
-        </div>
-
-        <div class="card">
-            <h3>Examens actifs</h3>
-            <p>3</p>
-        </div>
-
-        <div class="card">
-            <h3>Alerte triche</h3>
-            <p class="alert">0 détectée</p>
+    <section id="dashboard">
+        <div class="cards">
+            <div class="card"><h3>Étudiants</h3><p id="studentsCount">–</p></div>
+            <div class="card"><h3>Examens ouverts</h3><p id="nbExamens">–</p></div>
+            <div class="card"><h3>Copies à corriger</h3><p id="nbCorriger">–</p></div>
+            <div class="card"><h3>Anomalies</h3><p id="nbAnomalies">–</p></div>
         </div>
     </section>
 
-    <section class="camera-section">
-        <h2>Surveillance en temps réel (IA)</h2>
-        <video id="adminVideo" autoplay></video>
-        <button id="startCamera">Activer la surveillance</button>
-        <p id="status"></p>
+    <section id="etudiants" class="bloc" hidden><h2>Étudiants inscrits</h2><div id="listeEtudiants"></div></section>
+
+    <section id="examens" hidden>
+        <div class="bloc"><h2>Mes examens</h2><div id="listeExamens"></div></div>
+        <div class="bloc">
+            <h2>Créer un examen</h2>
+            <form id="creerExamen">
+                <label>Titre <input name="titre" maxlength="200" required></label>
+                <label>Description <textarea name="description" rows="2"></textarea></label>
+                <label>Durée en minutes <input name="duree" type="number" min="1" max="480" value="60" required></label>
+                <label>Filière
+                    <select name="filiere">
+                        <option value="">Toutes les filières</option>
+                        <option>Informatique</option><option>Mathématiques</option><option>Physique</option><option>Biologie</option>
+                        <option>Chimie</option><option>Lettres</option><option>Droit</option><option>Économie</option>
+                    </select>
+                </label>
+                <button>Créer</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Un examen : questions ou copies -->
+    <section id="detail" class="bloc" hidden></section>
+
+    <section id="surveillance" class="bloc camera-section" hidden>
+        <h2>Surveillance en temps réel</h2>
+        <label>Examen <select id="examenSurveille"></select></label>
+        <p id="status" role="status"></p>
+        <div class="colonnes">
+            <div><h3>Candidats</h3><div id="candidats"></div></div>
+            <div><h3>Anomalies</h3><div id="anomalies"></div></div>
+        </div>
+    </section>
+
+    <section id="parametres" class="bloc" hidden>
+        <h2>Paramètres</h2>
+        <form id="motDePasse">
+            <label>Mot de passe actuel <input name="ancien" type="password" required autocomplete="current-password"></label>
+            <label>Nouveau mot de passe, 8 caractères minimum <input name="nouveau" type="password" minlength="8" required autocomplete="new-password"></label>
+            <button>Changer le mot de passe</button>
+        </form>
+        <button id="deconnexion">Se déconnecter</button>
     </section>
 
 </div>
 
-<script src="admin.js"></script>
+<script src="../commun.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

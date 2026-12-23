@@ -1,37 +1,12 @@
 <?php
-$matricule = $_POST['matricule'] ?? '';
-$mdp = $_POST['mdp'] ?? '';
-$empreinte = $_POST['empreinte_faciale'] ?? '';
-
-if (!$matricule || !$mdp || !$empreinte) {
-    echo json_encode(['error' => 'Données manquantes']);
-    exit;
-}
-
-try {
-    $stmt = $pdo->prepare("SELECT * FROM etudiants WHERE matricule = ?");
-    $stmt->execute([$matricule]);
-    $etudiant = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    if (!$etudiant) {
-        echo json_encode(['error' => 'Étudiant introuvable']);
-        exit;
-    }
-    
-    if (!password_verify($mdp, $etudiant['mdp_hash'])) {
-        echo json_encode(['error' => 'Mot de passe incorrect']);
-        exit;
-    }
-    
-    // Comparaison empreinte faciale simple
-    similar_text($etudiant['empreinte_faciale'], $empreinte, $percent);
-    if ($percent < 70) {
-        echo json_encode(['error' => 'Empreinte faciale non reconnue']);
-        exit;
-    }
-    
-    echo json_encode(['success' => true, 'etudiant_id' => $etudiant['id'], 'nom' => $etudiant['nom']]);
-} catch (PDOException $e) {
-    echo json_encode(['error' => $e->getMessage()]);
-}
-?>
+// Une seule page de connexion : email pour l'administrateur, matricule pour l'étudiant
+$identifiant = champ('identifiant');
+$mdp = is_string($_POST['mdp'] ?? null) ? $_POST['mdp'] : '';
+if (!$identifiant || !$mdp) erreur('Remplissez les deux champs');
+$admin = str_contains($identifiant, '@');
+$compte = lire($pdo, $admin ? 'SELECT id, nom, mdp_hash FROM administrateurs WHERE email = ?'
+    : "SELECT id, CONCAT(prenom, ' ', nom) AS nom, mdp_hash FROM etudiants WHERE matricule = ?", [$identifiant])->fetch();
+if (!$compte || !password_verify($mdp, $compte['mdp_hash'])) erreur('Identifiant ou mot de passe incorrect', 401);
+session_regenerate_id(true);
+$_SESSION = ['id' => $compte['id'], 'nom' => $compte['nom'], 'role' => $admin ? 'admin' : 'etudiant'];
+repondre(['success' => true, 'role' => $_SESSION['role']]);

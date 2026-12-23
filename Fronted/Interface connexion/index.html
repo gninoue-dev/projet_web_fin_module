@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Connexion - Plateforme d'Examen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - ExamSecure</title>
     <link rel="stylesheet" href="Css/style.css">
     <link rel="stylesheet" href="../animations.css">
     
@@ -16,28 +17,30 @@
 
         <form id="loginForm">
             <div class="input-group">
-                <label>identifiant</label>
-                <input type="email" id="email" placeholder="Entrez votre email" required>
+                <label for="identifiant">Matricule, ou email pour l'administrateur</label>
+                <input type="text" id="identifiant" name="identifiant" placeholder="ETU2026-001" required autocomplete="username">
             </div>
 
             <div class="input-group">
-                <label>Mot de passe</label>
-                <input type="password" id="password" placeholder="Entrez votre mot de passe" required>
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Entrez votre mot de passe" required>
             </div>
 
             <button type="submit">Se connecter</button>
         </form>
 
         <div class="face-auth">
-            <p>Ou utiliser la reconnaissance faciale</p>
-            <video id="video" autoplay></video>
-            <button id="startCamera">Activer la caméra</button>
+            <p>Avant un examen, vérifiez que votre visage est bien visible</p>
+            <video id="video" autoplay playsinline muted hidden></video>
+            <button id="startCamera">Tester ma caméra</button>
         </div>
 
-        <p id="message"></p>
+        <p id="message" role="status"></p>
+        <p><a href="../Interface d'inscription/index.html">Créer un compte candidat</a></p>
     </div>
 </div>
 
+<script src="../commun.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

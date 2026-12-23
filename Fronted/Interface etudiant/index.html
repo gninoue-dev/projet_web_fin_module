@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon espace - ExamSecure</title>
+  <link rel="stylesheet" href="../Interface resultat/Css/style.css">
+  <link rel="stylesheet" href="Css/style.css">
+  <link rel="stylesheet" href="../animations.css">
+</head>
+<body>
+
+<header class="header">
+  <h1>🎓 Mon espace</h1>
+  <p id="identite">Chargement...</p>
+  <button id="deconnexion">Se déconnecter</button>
+</header>
+
+<div class="container">
+  <section class="card">
+    <h2>📝 Examens ouverts</h2>
+    <div id="examens"></div>
+  </section>
+  <section class="card">
+    <h2>📊 Mes copies</h2>
+    <div id="copies"></div>
+  </section>
+  <section class="card">
+    <h2>🧠 Mon empreinte faciale</h2>
+    <p id="empreinte"></p>
+    <button id="effacer" hidden>Effacer mon empreinte</button>
+  </section>
+</div>
+
+<footer><p>© 2026 - ExamSecure</p></footer>
+
+<script src="../commun.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

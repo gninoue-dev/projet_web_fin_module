@@ -71,3 +71,6 @@ video {
     margin-top: 15px;
     color: red;
 }
+*, *::before, *::after { box-sizing: border-box; }
+.login-container { padding: 16px; }
+[hidden] { display: none !important; }

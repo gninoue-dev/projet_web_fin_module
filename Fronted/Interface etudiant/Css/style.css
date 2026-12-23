@@ -1,0 +1,7 @@
+button { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; background: #2563eb; color: white; font-size: 1rem; }
+button:hover { background: #1d4ed8; }
+.header button { margin-top: 12px; background: #334155; }
+.ligne { background: #0f172a; padding: 15px; border-radius: 10px; margin-top: 12px; }
+.ligne h3 { margin-bottom: 4px; }
+.ligne p { color: #cbd5e1; margin-bottom: 10px; }
+#empreinte { margin: 12px 0; color: #cbd5e1; }

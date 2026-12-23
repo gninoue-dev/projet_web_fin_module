@@ -1,35 +1,20 @@
 <?php
-$etudiant_id = $_POST['etudiant_id'] ?? '';
-$examen_id = $_POST['examen_id'] ?? '';
-
-if (!$etudiant_id || !$examen_id) {
-    echo json_encode(['error' => 'Données manquantes']);
-    exit;
+// Commence ou reprend un examen. Une seule copie par étudiant (clé unique en base).
+$moi = exiger('etudiant');
+$examen_id = (int) champ('examen_id');
+$etudiant = lire($pdo, 'SELECT filiere, empreinte_faciale FROM etudiants WHERE id = ?', [$moi])->fetch();
+$examen = lire($pdo, "SELECT id, titre FROM examens WHERE id = ? AND statut = 'publie' AND (filiere IS NULL OR filiere = ?)", [$examen_id, $etudiant['filiere']])->fetch();
+if (!$examen) erreur('Examen indisponible', 404);
+lire($pdo, 'INSERT IGNORE INTO sessions_examen (etudiant_id, examen_id, date_debut) VALUES (?, ?, NOW())', [$moi, $examen_id]);
+$s = copie($pdo, lire($pdo, 'SELECT id FROM sessions_examen WHERE etudiant_id = ? AND examen_id = ?', [$moi, $examen_id])->fetchColumn());
+if ($s['statut'] === 'active' && $s['restant'] <= 0) {
+    rendre_copie($pdo, $s['id']);
+    $s['statut'] = 'rendue';
 }
-
-try {
-    // Créer session examen
-    $sql = "INSERT INTO sessions_examen (etudiant_id, examen_id, statut, date_debut)
-            VALUES (:etudiant_id, :examen_id, 'active', NOW())";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':etudiant_id' => $etudiant_id,
-        ':examen_id' => $examen_id
-    ]);
-    
-    $session_id = $pdo->lastInsertId();
-    
-    // Récupère l'examen
-    $stmt = $pdo->prepare("SELECT * FROM examens WHERE id = ?");
-    $stmt->execute([$examen_id]);
-    $examen = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    echo json_encode([
-        'success' => true,
-        'session_id' => $session_id,
-        'examen' => $examen
-    ]);
-} catch (PDOException $e) {
-    echo json_encode(['error' => $e->getMessage()]);
-}
-?>
+if ($s['statut'] !== 'active') repondre(['error' => 'Copie déjà rendue', 'session_id' => $s['id']], 409);
+repondre([
+    'success' => true, 'session_id' => $s['id'], 'titre' => $s['titre'], 'restant' => (int) $s['restant'],
+    'empreinte' => json_decode($etudiant['empreinte_faciale'] ?? ''),
+    'questions' => questions($pdo, $examen_id, false),
+    'reponses' => lire($pdo, 'SELECT question_id, option_id, texte FROM reponses WHERE session_id = ?', [$s['id']])->fetchAll(),
+]);

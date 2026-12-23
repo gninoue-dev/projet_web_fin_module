@@ -262,7 +262,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error('Erreur caméra :', err);
             setError('empreinte', 'Impossible d\'accéder à la caméra. Vérifiez les permissions.');
-            alert('⚠️ Accès à la caméra refusé ou impossible.\nVeuillez autoriser l\'accès dans les paramètres de votre navigateur.');
         }
     }
 
@@ -286,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
         empreinteHidden.value = '';
     }
 
-    function captureFace() {
+    async function captureFace() {
         if (!mediaStream || !video.videoWidth) {
             setError('empreinte', 'La caméra n\'est pas active.');
             return;
@@ -301,8 +300,25 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         // Convertir en data URL (base64)
-        faceDataURL = canvas.toDataURL('image/jpeg', 0.85);
-        empreinteHidden.value = faceDataURL;
+        faceDataURL = canvas.toDataURL('image/jpeg', 0.85); // aperçu local seulement
+
+        // Empreinte calculée dans le navigateur : 128 nombres, la photo n'est pas envoyée
+        captureBtn.disabled = true;
+        setError('empreinte', 'Analyse du visage en cours...');
+        let visages;
+        try {
+            visages = await Visage.analyser(canvas);
+        } catch (err) {
+            setError('empreinte', 'Analyse impossible. Vérifiez votre connexion internet puis réessayez.');
+            captureBtn.disabled = false;
+            return;
+        }
+        if (visages.length !== 1) {
+            setError('empreinte', visages.length ? 'Plusieurs visages visibles. Restez seul devant la caméra.' : 'Aucun visage trouvé. Placez-vous face à la lumière.');
+            captureBtn.disabled = false;
+            return;
+        }
+        empreinteHidden.value = JSON.stringify(visages[0]);
         faceCaptured = true;
 
         // Afficher la preview
@@ -397,7 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Soumission du formulaire ----------
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         let isValid = true;
@@ -447,21 +463,27 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // ---------- Soumission réussie : simulation ----------
-        const formData = {
-            matricule: matriculeInput.value.trim(),
-            nom: nomInput.value.trim(),
-            prenom: prenomInput.value.trim(),
-            age: parseInt(ageInput.value, 10),
-            sexe: sexeSelect.value,
-            filiere: filiereSelect.value,
-            motDePasse: '(caché)',
-            empreinteFaciale: faceDataURL ? '✅ Capturée (' + Math.round(faceDataURL.length / 1024) + ' Ko)' :
-            '❌ Non capturée',
-        };
-
-        console.log('📋 Données d\'inscription :', formData);
-        console.log('🖼️ Empreinte faciale (base64) :', faceDataURL.substring(0, 80) + '...');
+        // ---------- Envoi au serveur ----------
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        try {
+            await api('register', {
+                matricule: matriculeInput.value.trim(),
+                nom: nomInput.value.trim(),
+                prenom: prenomInput.value.trim(),
+                age: parseInt(ageInput.value, 10),
+                sexe: sexeSelect.value,
+                filiere: filiereSelect.value,
+                mdp: motDePasseInput.value,
+                empreinte_faciale: empreinteHidden.value,
+            });
+        } catch (err) {
+            setError(err.code === 409 ? 'matricule' : 'confirmerMotDePasse', err.message);
+            matriculeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        } finally {
+            submitBtn.disabled = false;
+        }
 
         // Afficher le message de succès
         form.style.display = 'none';
@@ -493,5 +515,4 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.head.appendChild(styleAnimation);
 
-    console.log('✅ Plateforme d\'inscription initialisée - Système anti-triche prêt.');
 });

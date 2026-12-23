@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription - Plateforme d'Examen Moderne</title>
+    <title>Inscription - ExamSecure</title>
     <!-- Lien vers le fichier CSS externe -->
     <link rel="stylesheet" href="Css/style.css">
     <link rel="stylesheet" href="../animations.css">
@@ -130,7 +130,7 @@
                         </div>
                         <input type="hidden" id="empreinteFaciale" name="empreinteFaciale">
                         <small class="error-msg" id="empreinteError"></small>
-                        <small class="info-msg">L'empreinte faciale sera utilisée pour la vérification anti-triche lors des examens.</small>
+                        <small class="info-msg">En capturant votre visage, vous acceptez qu'ExamSecure garde une empreinte de 128 nombres pour vous reconnaître pendant les examens. La photo reste sur votre appareil et vous pourrez effacer l'empreinte.</small>
                     </div>
 
                     <!-- Mot de passe -->
@@ -157,7 +157,7 @@
 
                     <!-- Récapitulatif de sécurité -->
                     <div class="security-checklist">
-                        <p class="checklist-title">🔒 Exigences de sécurité :</p>
+                        <p class="checklist-title">🔒 Conseils pour un mot de passe solide :</p>
                         <ul>
                             <li id="checkLength">❌ 8 caractères minimum</li>
                             <li id="checkUpper">❌ Au moins une majuscule</li>
@@ -174,6 +174,7 @@
                 <button type="reset" class="btn btn-reset">
                     <span>🗑️</span> Réinitialiser
                 </button>
+                <a class="btn btn-reset" href="../Interface connexion/index.html">J'ai déjà un compte</a>
                 <button type="submit" class="btn btn-submit" id="submitBtn">
                     <span>✅</span> S'inscrire
                 </button>
@@ -186,11 +187,12 @@
             <h2>Inscription réussie !</h2>
             <p>Votre profil a été enregistré avec succès.</p>
             <p class="success-detail">L'empreinte faciale a été associée à votre compte pour la vérification anti-triche.</p>
-            <button class="btn btn-submit" onclick="location.reload()">Nouvelle inscription</button>
+            <button type="button" class="btn btn-submit" onclick="aller('connexion')">Se connecter</button>
         </div>
     </div>
 
     <!-- Lien vers le fichier JavaScript externe -->
+    <script src="../commun.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

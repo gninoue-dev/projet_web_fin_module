@@ -1,31 +1,17 @@
 <?php
+// Routeur de l'API : index.php?action=...
 require 'db.php';
+require 'regles.php';
 
-$action = $_GET['action'] ?? '';
+$lecture = ['me', 'my-exams', 'report', 'dashboard', 'students', 'exams', 'exam-detail', 'monitor', 'copies'];
+$ecriture = ['register', 'login', 'logout', 'start-exam', 'save-answer', 'log-anomaly', 'end-exam', 'delete-face',
+    'create-exam', 'add-question', 'delete-question', 'exam-status', 'grade', 'password'];
+$action = champ('action');
 
-switch($action) {
-    case 'register':
-        require 'api/register.php';
-        break;
-    case 'login':
-        require 'api/login.php';
-        break;
-    case 'start-exam':
-        require 'api/start_exam.php';
-        break;
-    case 'save-answer':
-        require 'api/save_answer.php';
-        break;
-    case 'log-anomaly':
-        require 'api/log_anomaly.php';
-        break;
-    case 'end-exam':
-        require 'api/end_exam.php';
-        break;
-    case 'report':
-        require 'api/generate_report.php';
-        break;
-    default:
-        echo json_encode(['error' => 'Action inconnue']);
+if (in_array($action, $ecriture, true)) {
+    // Un autre site ne peut pas ajouter cet en-tête : protège contre les requêtes forgées (CSRF)
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SERVER['HTTP_X_EXAMSECURE'])) erreur('Requête refusée', 403);
+} elseif (!in_array($action, $lecture, true)) {
+    erreur('Action inconnue', 404);
 }
-?>
+require 'api/' . str_replace('-', '_', $action) . '.php';

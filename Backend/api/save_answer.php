@@ -1,26 +1,15 @@
 <?php
-$session_id = $_POST['session_id'] ?? '';
-$examen_id = $_POST['examen_id'] ?? '';
-$etudiant_id = $_POST['etudiant_id'] ?? '';
-$reponses = $_POST['reponses'] ?? '';
-
-if (!$session_id || !$examen_id || !$etudiant_id || !$reponses) {
-    echo json_encode(['error' => 'Données manquantes']);
-    exit;
+$s = copie_ouverte($pdo, exiger('etudiant'));
+$question_id = (int) champ('question_id');
+$type = lire($pdo, 'SELECT type FROM questions WHERE id = ? AND examen_id = ?', [$question_id, $s['examen_id']])->fetchColumn();
+if (!$type) erreur('Question inconnue', 422);
+$option_id = $texte = null;
+if ($type === 'qcm') {
+    $option_id = (int) champ('option_id');
+    if (!lire($pdo, 'SELECT 1 FROM options_qcm WHERE id = ? AND question_id = ?', [$option_id, $question_id])->fetchColumn()) erreur('Réponse inconnue', 422);
+} else {
+    $texte = mb_substr(champ('texte'), 0, 10000);
 }
-
-try {
-    $sql = "INSERT INTO reponses (etudiant_id, examen_id, reponses)
-            VALUES (:etudiant_id, :examen_id, :reponses)";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':etudiant_id' => $etudiant_id,
-        ':examen_id' => $examen_id,
-        ':reponses' => $reponses
-    ]);
-
-    echo json_encode(['success' => true]);
-} catch (PDOException $e) {
-    echo json_encode(['error' => $e->getMessage()]);
-}
-?>
+lire($pdo, 'INSERT INTO reponses (session_id, question_id, option_id, texte) VALUES (?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE option_id = VALUES(option_id), texte = VALUES(texte)', [$s['id'], $question_id, $option_id, $texte]);
+repondre(['success' => true]);
