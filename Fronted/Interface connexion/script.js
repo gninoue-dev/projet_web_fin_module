@@ -4,7 +4,7 @@ const video = document.getElementById("video");
 const boutonCamera = document.getElementById("startCamera");
 const dire = (texte, ok) => { message.style.color = ok ? "green" : "#c0392b"; message.textContent = texte; };
 
-// Déjà connecté : on va directement à son espace
+// s'il est déjà connecté, on l'emmène direct dans son espace
 api("me").then(moi => { if (moi.role) aller(moi.role); }).catch(() => dire("Le serveur ne répond pas.", false));
 
 form.addEventListener("submit", async e => {
@@ -18,7 +18,7 @@ form.addEventListener("submit", async e => {
   }
 });
 
-// Essai de la caméra avant l'examen
+// on essaie la caméra ici pour ne pas avoir de surprise pendant l'examen
 boutonCamera.addEventListener("click", async () => {
   boutonCamera.disabled = true;
   try {

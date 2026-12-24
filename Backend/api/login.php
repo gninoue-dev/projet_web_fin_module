@@ -1,5 +1,5 @@
 <?php
-// Une seule page de connexion : email pour l'administrateur, matricule pour l'étudiant
+// tout le monde passe par la même page : l'administrateur avec son email, l'étudiant avec son matricule
 $identifiant = champ('identifiant');
 $mdp = is_string($_POST['mdp'] ?? null) ? $_POST['mdp'] : '';
 if (!$identifiant || !$mdp) erreur('Remplissez les deux champs');

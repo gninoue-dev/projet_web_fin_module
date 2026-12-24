@@ -1,16 +1,13 @@
-// ============================================
-// script.js - Plateforme d'Examen Moderne
-// Système d'évaluation hybride anti-triche
-// Gestion de l'inscription avec empreinte faciale
-// ============================================
+/* Ce code permet à un étudiant de s'inscrire avec son visage,
+   comme ça pendant l'examen on peut vérifier que c'est bien lui. */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ---------- Références DOM ----------
+    // Les éléments de la page
     const form = document.getElementById('registrationForm');
     const successMessage = document.getElementById('successMessage');
 
-    // Champs
+    // les champs
     const matriculeInput = document.getElementById('matricule');
     const nomInput = document.getElementById('nom');
     const prenomInput = document.getElementById('prenom');
@@ -21,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmerMotDePasseInput = document.getElementById('confirmerMotDePasse');
     const empreinteHidden = document.getElementById('empreinteFaciale');
 
-    // Messages d'erreur
+    // les messages d'erreur
     const errorSpans = {
         matricule: document.getElementById('matriculeError'),
         nom: document.getElementById('nomError'),
@@ -34,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         empreinte: document.getElementById('empreinteError'),
     };
 
-    // Caméra
+    // la caméra
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     const cameraContainer = document.getElementById('cameraContainer');
@@ -45,36 +42,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const captureBtn = document.getElementById('captureBtn');
     const retakeBtn = document.getElementById('retakeBtn');
 
-    // Mot de passe
+    // le mot de passe
     const strengthBar = document.getElementById('strengthBar');
     const togglePassword1 = document.getElementById('togglePassword1');
     const togglePassword2 = document.getElementById('togglePassword2');
 
-    // Checklist sécurité
+    // la liste de ce que le mot de passe doit avoir
     const checkLength = document.getElementById('checkLength');
     const checkUpper = document.getElementById('checkUpper');
     const checkLower = document.getElementById('checkLower');
     const checkNumber = document.getElementById('checkNumber');
     const checkSpecial = document.getElementById('checkSpecial');
 
-    // ---------- Variables d'état ----------
+    // Ce qui change pendant l'inscription
     let mediaStream = null;
     let faceCaptured = false;
     let faceDataURL = '';
 
-    // ---------- Générateur de matricule automatique ----------
+    // Propose un matricule tout prêt
     function generateMatricule() {
         const year = new Date().getFullYear();
-        const randomNum = Math.floor(100 + Math.random() * 900); // 100-999
+        const randomNum = Math.floor(100 + Math.random() * 900); // trois chiffres
         return `ETU${year}-${randomNum}`;
     }
 
-    // Pré-remplir le matricule avec une suggestion
+    // on en propose un, l'étudiant peut le changer
     if (!matriculeInput.value) {
         matriculeInput.value = generateMatricule();
     }
 
-    // ---------- Validation en temps réel ----------
+    // On vérifie pendant que l'étudiant tape, il n'attend pas la fin pour voir ses erreurs
     function clearError(fieldName) {
         if (errorSpans[fieldName]) {
             errorSpans[fieldName].textContent = '';
@@ -95,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Validation matricule
     matriculeInput.addEventListener('input', () => {
         const val = matriculeInput.value.trim();
         if (!val) {
@@ -107,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Validation nom
     nomInput.addEventListener('input', () => {
         const val = nomInput.value.trim();
         if (!val) setError('nom', 'Le nom est requis.');
@@ -115,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
         else clearError('nom');
     });
 
-    // Validation prénom
     prenomInput.addEventListener('input', () => {
         const val = prenomInput.value.trim();
         if (!val) setError('prenom', 'Le prénom est requis.');
@@ -123,7 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
         else clearError('prenom');
     });
 
-    // Validation âge
     ageInput.addEventListener('input', () => {
         const val = parseInt(ageInput.value, 10);
         if (!ageInput.value) setError('age', 'L\'âge est requis.');
@@ -131,19 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
         else clearError('age');
     });
 
-    // Validation sexe
     sexeSelect.addEventListener('change', () => {
         if (!sexeSelect.value) setError('sexe', 'Veuillez choisir votre sexe.');
         else clearError('sexe');
     });
 
-    // Validation filière
     filiereSelect.addEventListener('change', () => {
         if (!filiereSelect.value) setError('filiere', 'Veuillez choisir votre filière.');
         else clearError('filiere');
     });
 
-    // ---------- Gestion du mot de passe ----------
+    // Le mot de passe
     function evaluatePasswordStrength(password) {
         let score = 0;
         const checks = {
@@ -160,14 +151,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (checks.number) score++;
         if (checks.special) score++;
 
-        // Mise à jour visuelle de la checklist
+        // on coche ce qui est bon
         checkLength.textContent = (checks.length ? '✅' : '❌') + ' 8 caractères minimum';
         checkUpper.textContent = (checks.upper ? '✅' : '❌') + ' Au moins une majuscule';
         checkLower.textContent = (checks.lower ? '✅' : '❌') + ' Au moins une minuscule';
         checkNumber.textContent = (checks.number ? '✅' : '❌') + ' Au moins un chiffre';
         checkSpecial.textContent = (checks.special ? '✅' : '❌') + ' Au moins un caractère spécial';
 
-        // Colorer les items valides
+        // et on le met en couleur
         [checkLength, checkUpper, checkLower, checkNumber, checkSpecial].forEach((el, i) => {
             const keys = ['length', 'upper', 'lower', 'number', 'special'];
             if (checks[keys[i]]) {
@@ -177,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Mise à jour de la barre de force
         strengthBar.classList.remove('weak', 'medium', 'strong', 'very-strong');
         if (score <= 1) strengthBar.classList.add('weak');
         else if (score === 2) strengthBar.classList.add('medium');
@@ -199,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clearError('motDePasse');
         }
 
-        // Re-vérifier la confirmation
+        // si le mot de passe change, la confirmation peut devenir fausse
         if (confirmerMotDePasseInput.value) {
             checkPasswordMatch();
         }
@@ -219,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     confirmerMotDePasseInput.addEventListener('input', checkPasswordMatch);
 
-    // Toggle visibilité mot de passe
+    // l'oeil pour voir le mot de passe
     togglePassword1.addEventListener('click', () => {
         const type = motDePasseInput.getAttribute('type') === 'password' ? 'text' : 'password';
         motDePasseInput.setAttribute('type', type);
@@ -232,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
         togglePassword2.textContent = type === 'password' ? '👁️' : '🙈';
     });
 
-    // ---------- Gestion de la caméra (empreinte faciale) ----------
+    // La caméra et la photo du visage
     async function startCamera() {
         try {
             mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -291,18 +281,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Ajuster le canvas aux dimensions de la vidéo
+        // la photo prend la taille de la vidéo
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
-        // Dessiner l'image actuelle de la vidéo sur le canvas
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        // Convertir en data URL (base64)
-        faceDataURL = canvas.toDataURL('image/jpeg', 0.85); // aperçu local seulement
+        faceDataURL = canvas.toDataURL('image/jpeg', 0.85); // juste pour la montrer à l'étudiant
 
-        // Empreinte calculée dans le navigateur : 128 nombres, la photo n'est pas envoyée
+        // l'empreinte est calculée ici dans le navigateur : on envoie 128 nombres, jamais la photo
         captureBtn.disabled = true;
         setError('empreinte', 'Analyse du visage en cours...');
         let visages;
@@ -321,7 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
         empreinteHidden.value = JSON.stringify(visages[0]);
         faceCaptured = true;
 
-        // Afficher la preview
         capturedImage.src = faceDataURL;
         capturedPreview.style.display = 'block';
         video.classList.remove('active');
@@ -332,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         startCameraBtn.style.background = '#d4edda';
         clearError('empreinte');
 
-        // Arrêter le flux vidéo pour économiser les ressources
+        // on éteint la caméra, elle ne sert plus
         if (mediaStream) {
             mediaStream.getTracks().forEach(track => track.stop());
             mediaStream = null;
@@ -349,13 +336,11 @@ document.addEventListener('DOMContentLoaded', () => {
         startCamera();
     }
 
-    // Événements des boutons caméra
+    // le même bouton allume et éteint la caméra
     startCameraBtn.addEventListener('click', () => {
         if (mediaStream && video.srcObject) {
-            // Caméra déjà active
             stopCamera();
         } else if (faceCaptured) {
-            // Reprendre après capture
             retakeFace();
         } else {
             startCamera();
@@ -365,14 +350,13 @@ document.addEventListener('DOMContentLoaded', () => {
     captureBtn.addEventListener('click', captureFace);
     retakeBtn.addEventListener('click', retakeFace);
 
-    // Nettoyer la caméra si l'utilisateur quitte la page
+    // s'il quitte la page, la caméra ne doit pas rester allumée
     window.addEventListener('beforeunload', () => {
         stopCamera();
     });
 
-    // ---------- Réinitialisation du formulaire ----------
+    // Quand on vide le formulaire, on remet tout à zéro
     form.addEventListener('reset', () => {
-        // Arrêter la caméra
         stopCamera();
         faceCaptured = false;
         faceDataURL = '';
@@ -380,19 +364,16 @@ document.addEventListener('DOMContentLoaded', () => {
         capturedPreview.style.display = 'none';
         retakeBtn.style.display = 'none';
 
-        // Réinitialiser les erreurs
         Object.keys(errorSpans).forEach(key => {
             clearError(key);
         });
 
-        // Réinitialiser les classes
         [matriculeInput, nomInput, prenomInput, ageInput, sexeSelect, filiereSelect,
             motDePasseInput, confirmerMotDePasseInput
         ].forEach(el => {
             if (el) el.classList.remove('error', 'success');
         });
 
-        // Réinitialiser la force du mot de passe
         strengthBar.classList.remove('weak', 'medium', 'strong', 'very-strong');
         strengthBar.style.width = '0%';
         checkLength.textContent = '❌ 8 caractères minimum';
@@ -402,23 +383,22 @@ document.addEventListener('DOMContentLoaded', () => {
         checkSpecial.textContent = '❌ Au moins un caractère spécial';
         [checkLength, checkUpper, checkLower, checkNumber, checkSpecial].forEach(el => el.classList.remove('valid'));
 
-        // Régénérer le matricule
+        // on propose un nouveau matricule
         matriculeInput.value = generateMatricule();
 
-        // Masquer le message de succès
         successMessage.style.display = 'none';
         form.style.display = '';
         document.querySelector('.form-header').style.display = '';
         document.querySelector('.form-actions').style.display = '';
     });
 
-    // ---------- Soumission du formulaire ----------
+    // Quand on clique sur s'inscrire
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         let isValid = true;
 
-        // Validation complète
+        // on revérifie tout une dernière fois
         const validations = [
             { field: 'matricule', value: matriculeInput.value.trim(),
                 rule: (v) => v && /^ETU\d{4}-\d{3,}$/.test(v),
@@ -446,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Vérification empreinte faciale
+        // sans visage pas d'inscription
         if (!faceCaptured || !faceDataURL) {
             setError('empreinte', 'Veuillez capturer votre empreinte faciale.');
             isValid = false;
@@ -455,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!isValid) {
-            // Faire défiler jusqu'à la première erreur
+            // on remonte jusqu'à la première erreur pour qu'il la voie
             const firstError = form.querySelector('.error');
             if (firstError) {
                 firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -463,7 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // ---------- Envoi au serveur ----------
+        // On envoie au serveur
         const submitBtn = document.getElementById('submitBtn');
         submitBtn.disabled = true;
         try {
@@ -485,18 +465,16 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.disabled = false;
         }
 
-        // Afficher le message de succès
         form.style.display = 'none';
         document.querySelector('.form-header').style.display = 'none';
         document.querySelector('.form-actions').style.display = 'none';
         successMessage.style.display = 'block';
         successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-        // Animation de succès
         successMessage.style.animation = 'fadeInUp 0.5s ease';
     });
 
-    // ---------- Animation CSS injectée dynamiquement ----------
+    // L'animation du message, ajoutée ici directement
     const styleAnimation = document.createElement('style');
     styleAnimation.textContent = `
         @keyframes fadeInUp {

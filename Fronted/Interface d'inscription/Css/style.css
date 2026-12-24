@@ -1,9 +1,6 @@
-/* ============================================
-   style.css - Plateforme d'Examen Moderne
-   Système d'évaluation hybride anti-triche
-   ============================================ */
+/* Le style de la page d'inscription */
 
-/* --- Reset & Base --- */
+/* on enlève les marges que le navigateur met tout seul */
 *,
 *::before,
 *::after {
@@ -51,7 +48,6 @@ body {
     line-height: 1.6;
 }
 
-/* --- Container --- */
 .container {
     width: 100%;
     max-width: 950px;
@@ -73,7 +69,7 @@ body {
     background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary-light));
 }
 
-/* --- Header --- */
+/* le haut du formulaire */
 .form-header {
     text-align: center;
     margin-bottom: 30px;
@@ -123,7 +119,7 @@ body {
     letter-spacing: 0.3px;
 }
 
-/* --- Form Grid --- */
+/* le formulaire sur deux colonnes */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -140,7 +136,6 @@ body {
     }
 }
 
-/* --- Columns & Sections --- */
 .form-column {
     display: flex;
     flex-direction: column;
@@ -163,7 +158,7 @@ body {
     font-size: 1.2rem;
 }
 
-/* --- Form Groups --- */
+/* un champ avec son titre */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -182,7 +177,7 @@ body {
     font-weight: bold;
 }
 
-/* --- Inputs & Selects --- */
+/* les champs et les listes */
 input[type="text"],
 input[type="number"],
 input[type="password"],
@@ -217,7 +212,7 @@ select.success {
     border-color: var(--success);
 }
 
-/* --- Input with icon --- */
+/* un champ avec une icône */
 .input-with-icon {
     position: relative;
 }
@@ -236,7 +231,7 @@ select.success {
     opacity: 0.6;
 }
 
-/* --- Password field --- */
+/* le mot de passe */
 .password-field input {
     padding-right: 45px;
 }
@@ -261,14 +256,14 @@ select.success {
     background: #eef3f9;
 }
 
-/* --- Form Row 2 cols --- */
+/* deux champs sur la même ligne */
 .form-row-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-/* --- Error & Info messages --- */
+/* les messages d'erreur et d'aide */
 .error-msg {
     color: var(--danger);
     font-size: 0.78rem;
@@ -284,7 +279,7 @@ select.success {
     margin-top: 2px;
 }
 
-/* --- Password Strength --- */
+/* la barre de force du mot de passe */
 .password-strength {
     height: 5px;
     background: #e9ecef;
@@ -318,7 +313,7 @@ select.success {
     background: var(--success);
 }
 
-/* --- Security Checklist --- */
+/* la liste de ce que le mot de passe doit avoir */
 .security-checklist {
     background: #f8fafc;
     border: 1px solid var(--border);
@@ -348,16 +343,15 @@ select.success {
     color: var(--success);
 }
 
-/* --- Camera / Facial Capture --- */
+/* la photo du visage */
 .facial-capture-group {
     gap: 8px;
 }
 
 .camera-container {
     width: 100%;
-    aspect-ratio: 1 / 1;       /* rendu carré */
-    max-height: 280px;          /* un peu plus haut pour rester lisible */
-    /* ... */
+    aspect-ratio: 1 / 1;       /* pour que la photo soit carrée */
+    max-height: 280px;          /* un peu plus haut pour qu'on arrive à lire */
 }
 
 .camera-container.active {
@@ -419,14 +413,14 @@ select.success {
     font-weight: 700;
 }
 
-/* --- Camera Controls --- */
+/* les boutons de la caméra */
 .camera-controls {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
-/* --- Buttons --- */
+/* les boutons */
 .btn {
     padding: 10px 18px;
     border: none;
@@ -514,7 +508,6 @@ select.success {
     background: var(--primary-dark);
 }
 
-/* --- Form Actions --- */
 .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -533,7 +526,7 @@ select.success {
     }
 }
 
-/* --- Success Message --- */
+/* le message quand l'inscription a marché */
 .success-message {
     text-align: center;
     padding: 40px 20px;
@@ -564,7 +557,7 @@ select.success {
     margin: 12px 0 20px !important;
 }
 
-/* --- Responsive ajustements --- */
+/* sur téléphone */
 @media (max-width: 600px) {
     .form-row-2 {
         grid-template-columns: 1fr;

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Joue un examen complet contre l'API, sur une base fraîchement importée.
-Usage : python3 tests/parcours.py http://localhost/projet_web_fin_module/ (environ 80 secondes)"""
+"""Ce code permet de tester un examen complet contre l'API, sur une base qui vient d'être importée.
+Pour lancer : python3 tests/parcours.py http://localhost/projet_web_fin_module/ (environ 80 secondes)
+"""
 import http.cookiejar, json, random, sys, time, urllib.error, urllib.parse, urllib.request
 URL = sys.argv[1].rstrip('/') + '/Backend/index.php?action='
 bilan = [0, 0]
@@ -28,7 +29,7 @@ verifier('actions admin interdites aux étudiants', all((jean.lire(a, examen_id=
 verifier('actions fermées aux visiteurs', all((anonyme.lire(a, session_id=1), anonyme.code)[1] in (401, 404) for a in ('my-exams', 'students', 'report')))
 anonyme.lire('../db'); verifier('action inconnue refusée', anonyme.code == 404)
 
-# Inscription
+# l'inscription
 visage = json.dumps([round(random.uniform(-.2, .2), 4) for _ in range(128)])
 mat = f'ETU2026-{random.randrange(10**6, 10**7)}'
 f = dict(matricule=mat, nom='<b>Bamba</b>', prenom='Awa', age=20, filiere='Droit', sexe='Féminin', mdp='motdepasse1', empreinte_faciale=visage)
@@ -38,7 +39,7 @@ anonyme.envoyer('register', f); verifier('inscription', anonyme.code == 200)
 anonyme.envoyer('register', f); verifier('matricule déjà pris refusé', anonyme.code == 409)
 awa.envoyer('login', {'identifiant': mat, 'mdp': 'motdepasse1'}); verifier('connexion du nouveau compte', awa.code == 200)
 
-# Préparation
+# on prépare l'examen
 admin.envoyer('create-exam', {'titre': 'Test', 'description': '', 'duree': 1, 'filiere': ''}); ex = admin.d['examen_id']
 admin.envoyer('exam-status', {'examen_id': ex, 'statut': 'publie'}); verifier('ouverture sans question refusée', admin.code == 400)
 qcm = {'examen_id': ex, 'type': 'qcm', 'enonce': '2+2 ?', 'points': 2, 'options[0]': '3', 'options[1]': '4'}
@@ -52,7 +53,7 @@ admin.envoyer('add-question', {'examen_id': droit, 'type': 'texte', 'enonce': 'x
 visible = lambda c: droit in [e['id'] for e in c.lire('my-exams')['examens']]
 verifier('examen réservé à sa filière', visible(awa) and not visible(jean) and (jean.envoyer('start-exam', {'examen_id': droit}), jean.code)[1] == 404)
 
-# Composition
+# les étudiants composent
 a, b = jean.envoyer('start-exam', {'examen_id': ex}), awa.envoyer('start-exam', {'examen_id': ex}); debut = time.time()
 q1, q2 = a['questions']; bonne = q1['options'][1]['id']; s = a['session_id']
 verifier('bonne réponse absente de la page', 'est_correcte' not in jean.texte)
@@ -70,7 +71,7 @@ m = admin.lire('monitor', examen_id=ex); verifier('surveillance en direct', len(
 r = jean.envoyer('start-exam', {'examen_id': ex}); verifier('reprise : même copie, réponses gardées', r['session_id'] == s and len(r['reponses']) == 2)
 jean.lire('report', session_id=s); verifier('résultat fermé avant la remise', jean.code == 409)
 
-# Remise et correction
+# ils rendent et on corrige
 awa.envoyer('end-exam', {'session_id': s}); verifier("impossible de rendre la copie d'un autre", awa.code == 404)
 jean.envoyer('end-exam', {'session_id': s}); r = jean.lire('report', session_id=s)
 verifier('note provisoire 10/20', r['note'] == 10 and r['statut'] == 'rendue')

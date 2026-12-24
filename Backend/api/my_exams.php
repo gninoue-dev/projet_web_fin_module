@@ -1,5 +1,5 @@
 <?php
-// Examens ouverts à l'étudiant et copies déjà rendues
+// les examens ouverts pour l'étudiant et les copies qu'il a déjà rendues
 $moi = exiger('etudiant');
 rendre_copies_expirees($pdo);
 $e = lire($pdo, 'SELECT filiere, matricule, empreinte_faciale IS NOT NULL AS empreinte FROM etudiants WHERE id = ?', [$moi])->fetch();

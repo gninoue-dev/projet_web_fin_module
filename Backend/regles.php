@@ -1,7 +1,7 @@
 <?php
-// Règles des examens : droits, temps, réponses, notes et anomalies.
+// Les règles des examens : qui a le droit, le temps, les réponses, les notes et les alertes.
 
-// Type d'anomalie => [texte, gravité]. Le navigateur n'envoie que le type.
+// pour chaque alerte : son texte et sa gravité. Le navigateur envoie juste le type, comme ça il ne peut pas tricher sur le reste
 const ANOMALIES = [
     'fenetre'           => ["A quitté la fenêtre d'examen", 'moyenne'],
     'plein_ecran'       => ['Est sorti du plein écran', 'moyenne'],
@@ -13,7 +13,7 @@ const ANOMALIES = [
     'plusieurs_visages' => ['Plusieurs visages devant la caméra', 'forte'],
     'visage_inconnu'    => ["Le visage ne correspond pas à l'inscription", 'forte'],
 ];
-const MARGE_ENVOI = 15; // secondes tolérées après la fin, pour l'envoi réseau
+const MARGE_ENVOI = 15; // on laisse quelques secondes après la fin, au cas où la connexion est lente
 
 function exiger($role) {
     if (($_SESSION['role'] ?? '') !== $role) erreur('Connexion requise', 401);
@@ -24,7 +24,7 @@ function lire($pdo, $sql, $parametres = []) {
     $q->execute($parametres);
     return $q;
 }
-// Empreinte du visage : exactement 128 nombres, sinon null
+// l'empreinte du visage c'est exactement 128 nombres, sinon on refuse
 function empreinte_valide($json) {
     $e = json_decode($json, true);
     if (!is_array($e) || count($e) !== 128 || array_filter($e, fn($n) => !is_int($n) && !is_float($n))) return null;
@@ -40,20 +40,20 @@ function questions($pdo, $examen_id, $avec_corrige) {
         $q['options'] = lire($pdo, 'SELECT id, texte' . ($avec_corrige ? ', est_correcte' : '') . ' FROM options_qcm WHERE question_id = ? ORDER BY id', [$q['id']])->fetchAll();
     return $questions;
 }
-// Copie avec son temps restant, calculé par la base et jamais par le navigateur
+// le temps restant est calculé par la base, jamais par le navigateur, sinon l'étudiant pourrait changer son heure
 function copie($pdo, $session_id) {
     return lire($pdo, "SELECT s.*, e.titre, e.administrateur_id, e.statut AS statut_examen,
         e.duree * 60 - TIMESTAMPDIFF(SECOND, s.date_debut, NOW()) AS restant
         FROM sessions_examen s JOIN examens e ON e.id = s.examen_id WHERE s.id = ?", [(int) $session_id])->fetch();
 }
-// Copie de l'étudiant connecté, encore ouverte
+// la copie que l'étudiant est en train de faire
 function copie_ouverte($pdo, $etudiant_id) {
     $s = copie($pdo, champ('session_id'));
     if (!$s || $s['etudiant_id'] != $etudiant_id) erreur('Copie introuvable', 404);
     if ($s['statut'] !== 'active' || $s['restant'] <= -MARGE_ENVOI || $s['statut_examen'] !== 'publie') erreur('Copie fermée', 409);
     return $s;
 }
-// Note sur 20. La copie est corrigée quand toutes les réponses écrites ont leurs points.
+// la note sur 20. La copie est corrigée quand toutes les réponses écrites ont leurs points
 function calculer_note($pdo, $session_id) {
     $n = lire($pdo, "SELECT SUM(q.points) AS total, SUM(COALESCE(r.points, 0)) AS obtenus,
         SUM(q.type = 'texte' AND r.points IS NULL AND COALESCE(TRIM(r.texte), '') <> '') AS a_corriger
@@ -64,12 +64,12 @@ function calculer_note($pdo, $session_id) {
 }
 function rendre_copie($pdo, $session_id) {
     $q = lire($pdo, "UPDATE sessions_examen SET statut = 'rendue', date_fin = NOW() WHERE id = ? AND statut = 'active'", [$session_id]);
-    if (!$q->rowCount()) return; // déjà rendue
+    if (!$q->rowCount()) return; // elle est déjà rendue
     lire($pdo, "UPDATE reponses r JOIN questions q ON q.id = r.question_id LEFT JOIN options_qcm o ON o.id = r.option_id
         SET r.points = IF(o.est_correcte = 1, q.points, 0) WHERE r.session_id = ? AND q.type = 'qcm'", [$session_id]);
     calculer_note($pdo, $session_id);
 }
-// Rend les copies dont le temps est écoulé, même si l'étudiant a fermé son navigateur
+// rend les copies dont le temps est fini, même si l'étudiant a fermé la page
 function rendre_copies_expirees($pdo) {
     $ids = lire($pdo, "SELECT s.id FROM sessions_examen s JOIN examens e ON e.id = s.examen_id WHERE s.statut = 'active'
         AND (e.statut = 'termine' OR TIMESTAMPDIFF(SECOND, s.date_debut, NOW()) > e.duree * 60 + ?)", [MARGE_ENVOI])->fetchAll(PDO::FETCH_COLUMN);

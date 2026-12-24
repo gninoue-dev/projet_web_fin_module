@@ -11,7 +11,7 @@ async function afficher() {
   $("examen").textContent = r.titre;
   animerNote(r.note, r.statut === "corrigee");
 
-  // Analyse anti-triche : uniquement ce qui a été enregistré
+  // on montre seulement ce qui a vraiment été enregistré
   const types = new Set(r.anomalies.map(a => a.type));
   const lignes = [
     [!types.has("visage_inconnu"), "Identité : aucun visage inconnu signalé", "Identité : visage différent de l'inscription"],
@@ -22,7 +22,7 @@ async function afficher() {
   $("securite").replaceChildren(...lignes.map(([ok, bien, mal]) => creer("li", {}, ok ? "✔ " + bien : "⚠ " + mal)));
   if (admin) $("securite").append(...r.anomalies.map(a => creer("li", { class: "anomalie" }, `${a.date_anomalie.slice(11)} : ${a.anomalie} (${a.gravite})`)));
 
-  // Détail par question
+  // les réponses une par une
   $("messageCorrige").hidden = r.corrige;
   $("details").replaceChildren(...r.questions.map((q, i) => question(q, i, r.corrige)));
   $("corriger").hidden = !admin || !r.questions.some(q => q.type === "texte");
@@ -45,7 +45,7 @@ function question(q, i, corrige) {
   return bloc;
 }
 
-// ANIMATION DE LA NOTE (sur 20)
+// la note monte doucement jusqu'à sa valeur
 function animerNote(note, definitive) {
   const debut = performance.now();
   requestAnimationFrame(function pas(t) {

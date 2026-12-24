@@ -1,5 +1,6 @@
 <?php
-// Connexion, session et réponses JSON. Réglable avec EXAMSECURE_DB_HOST, _NAME, _USER et _PASS.
+/* La connexion à la base, la session et les réponses JSON.
+   On peut changer les accès avec EXAMSECURE_DB_HOST, _NAME, _USER et _PASS. */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -10,7 +11,7 @@ function repondre($donnees, $code = 200) {
 function erreur($message, $code = 400) {
     repondre(['error' => $message], $code);
 }
-// Champ texte envoyé par le formulaire (une liste envoyée à la place est ignorée)
+// lit un champ du formulaire. Si on nous envoie une liste à la place d'un texte, on l'ignore
 function champ($nom) {
     $v = $_POST[$nom] ?? $_GET[$nom] ?? '';
     return is_string($v) ? trim($v) : '';

@@ -1,5 +1,6 @@
 <?php
-// Commence ou reprend un examen. Une seule copie par étudiant (clé unique en base).
+/* Ce code permet de commencer un examen ou de le reprendre.
+   La base refuse une deuxième copie du même étudiant, du coup personne ne peut recommencer. */
 $moi = exiger('etudiant');
 $examen_id = (int) champ('examen_id');
 $etudiant = lire($pdo, 'SELECT filiere, empreinte_faciale FROM etudiants WHERE id = ?', [$moi])->fetch();

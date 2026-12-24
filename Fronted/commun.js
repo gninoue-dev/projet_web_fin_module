@@ -1,4 +1,4 @@
-// Outils partagés par toutes les interfaces.
+// Ce qui sert à toutes les interfaces.
 const PAGES = {
   connexion: "../Interface connexion/index.html",
   etudiant: "../Interface etudiant/index.html",
@@ -9,7 +9,8 @@ const PAGES = {
 const aller = (page, parametres = "") => { location.href = encodeURI(PAGES[page]) + parametres; };
 const parametre = nom => new URLSearchParams(location.search).get(nom);
 
-// Appel de l'API. Sans données : lecture. Avec données : envoi. Une session expirée renvoie à la connexion.
+/* Ce code permet de parler au serveur. Sans données on lit, avec des données on envoie.
+   Si la session est finie on retourne à la connexion. */
 async function api(action, donnees = null, lecture = {}) {
   const options = donnees ? { method: "POST", headers: { "X-ExamSecure": "1" }, keepalive: action === "log-anomaly",
     body: new URLSearchParams(donnees) } : {};
@@ -20,7 +21,7 @@ async function api(action, donnees = null, lecture = {}) {
   return resultat;
 }
 
-// Crée un élément. Les textes passent par textContent : aucune saisie ne peut injecter de HTML.
+// Crée un élément de la page. On passe par textContent, du coup personne ne peut injecter du HTML avec son nom.
 function creer(balise, attributs = {}, ...enfants) {
   const el = document.createElement(balise);
   for (const [cle, valeur] of Object.entries(attributs)) {
@@ -37,10 +38,10 @@ async function deconnecter() {
   aller("connexion");
 }
 
-// Analyse du visage avec face-api, entièrement dans le navigateur : aucune image n'est envoyée.
+// L'analyse du visage se fait avec face-api dans le navigateur, aucune image ne part sur internet.
 const Visage = (() => {
   const SOURCE = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/";
-  const SEUIL = 0.55; // au-delà de cette distance, ce n'est pas la même personne
+  const SEUIL = 0.55; // au-dessus de cette distance ce n'est plus la même personne
   let pret = null;
   function charger() {
     pret ??= new Promise((ok, echec) => {

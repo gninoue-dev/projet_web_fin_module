@@ -7,7 +7,7 @@ function dire(texte, ok = false) {
   $("message").textContent = texte;
   $("message").style.color = ok ? "green" : "#c0392b";
 }
-// Lance une action et affiche l'erreur éventuelle
+// lance une action, et si elle échoue on montre l'erreur
 const essayer = fonction => async (...args) => {
   dire("");
   try { await fonction(...args); } catch (err) { dire(err.message); }
@@ -19,9 +19,7 @@ function tableau(titres, lignes, vide) {
     creer("tbody", {}, ...lignes.map(l => creer("tr", {}, ...l.map(c => c instanceof Node ? creer("td", {}, c) : creer("td", {}, String(c ?? "–"))))))));
 }
 
-// ==========================
-// MENU
-// ==========================
+// Le menu
 const CHARGER = { dashboard: tableauDeBord, etudiants, examens, surveillance, parametres: () => {} };
 const ouvrir = essayer(async nom => {
   section = nom;
@@ -47,9 +45,7 @@ async function etudiants() {
     liste.map(e => [e.matricule, e.nom, e.filiere, e.empreinte ? "oui" : "non", e.copies]), "Aucun étudiant inscrit."));
 }
 
-// ==========================
-// EXAMENS
-// ==========================
+// Les examens
 async function examens() {
   const liste = await api("exams");
   $("listeExamens").replaceChildren(tableau(["Titre", "Filière", "Durée", "Questions", "Copies", "Moyenne", "État", ""],
@@ -113,9 +109,7 @@ async function copies(id) {
       c.statut === "active" ? "" : bouton(c.statut === "rendue" ? "Corriger" : "Voir", () => aller("resultat", "?session=" + c.id))]), "Aucune copie pour cet examen."));
 }
 
-// ==========================
-// SURVEILLANCE EN DIRECT (toutes les 3 secondes)
-// ==========================
+// La surveillance en direct, rafraîchie toutes les 3 secondes
 async function surveillance() {
   const liste = (await api("exams")).filter(e => e.statut !== "brouillon");
   const avant = $("examenSurveille").value;
@@ -139,9 +133,7 @@ async function actualiser() {
   if (section === "surveillance") minuteur = setTimeout(actualiser, 3000);
 }
 
-// ==========================
-// PARAMÈTRES
-// ==========================
+// Les paramètres
 $("motDePasse").addEventListener("submit", async e => {
   e.preventDefault();
   await essayer(async () => {

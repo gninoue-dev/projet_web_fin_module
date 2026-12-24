@@ -1,5 +1,5 @@
 <?php
-// Points des réponses écrites, plafonnés au barème
+// les points des réponses écrites, jamais plus que le barème
 $moi = exiger('admin');
 $s = copie($pdo, champ('session_id'));
 if (!$s || $s['administrateur_id'] != $moi) erreur('Copie introuvable', 404);

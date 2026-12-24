@@ -1,5 +1,5 @@
 <?php
-// Routeur de l'API : index.php?action=...
+// toutes les demandes passent ici : index.php?action=...
 require 'db.php';
 require 'regles.php';
 
@@ -9,7 +9,7 @@ $ecriture = ['register', 'login', 'logout', 'start-exam', 'save-answer', 'log-an
 $action = champ('action');
 
 if (in_array($action, $ecriture, true)) {
-    // Un autre site ne peut pas ajouter cet en-tête : protège contre les requêtes forgées (CSRF)
+    // un autre site ne peut pas ajouter cet en-tête, du coup il ne peut pas agir à la place de l'étudiant (CSRF)
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SERVER['HTTP_X_EXAMSECURE'])) erreur('Requête refusée', 403);
 } elseif (!in_array($action, $lecture, true)) {
     erreur('Action inconnue', 404);

@@ -1,5 +1,5 @@
 <?php
-// Surveillance en direct d'un examen
+// ce que l'administrateur voit pendant que les étudiants composent
 $e = examen_admin($pdo, champ('examen_id'), exiger('admin'));
 rendre_copies_expirees($pdo);
 repondre([

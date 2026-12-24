@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inscription - ExamSecure</title>
-    <!-- Lien vers le fichier CSS externe -->
     <link rel="stylesheet" href="Css/style.css">
     <link rel="stylesheet" href="../animations.css">
 </head>
 <body>
 
     <div class="container">
-        <!-- En-tête du formulaire -->
+        <!-- le haut du formulaire -->
         <div class="form-header">
             <div class="logo-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -25,10 +24,9 @@
            
         </div>
 
-        <!-- Formulaire d'inscription -->
         <form id="registrationForm" novalidate>
             <div class="form-grid">
-                <!-- Colonne Gauche : Informations personnelles -->
+                <!-- à gauche, les informations de l'étudiant -->
                 <div class="form-column">
                     <h3 class="section-title">
                         <span class="icon">👤</span> Identité
@@ -96,13 +94,13 @@
                     </div>
                 </div>
 
-                <!-- Colonne Droite : Sécurité & Biométrie -->
+                <!-- à droite, le mot de passe et le visage -->
                 <div class="form-column">
                     <h3 class="section-title">
                         <span class="icon">🔐</span> Sécurité & Biométrie
                     </h3>
 
-                    <!-- Capture d'empreinte faciale -->
+                    <!-- la photo du visage -->
                     <div class="form-group facial-capture-group">
                         <label>Empreinte faciale <span class="required-star">*</span></label>
                         <div class="camera-container" id="cameraContainer">
@@ -133,7 +131,7 @@
                         <small class="info-msg">En capturant votre visage, vous acceptez qu'ExamSecure garde une empreinte de 128 nombres pour vous reconnaître pendant les examens. La photo reste sur votre appareil et vous pourrez effacer l'empreinte.</small>
                     </div>
 
-                    <!-- Mot de passe -->
+                    <!-- le mot de passe -->
                     <div class="form-group">
                         <label for="motDePasse">Mot de passe</label>
                         <div class="input-with-icon password-field">
@@ -155,7 +153,7 @@
                         <small class="error-msg" id="confirmerMotDePasseError"></small>
                     </div>
 
-                    <!-- Récapitulatif de sécurité -->
+                    <!-- ce que le mot de passe doit avoir -->
                     <div class="security-checklist">
                         <p class="checklist-title">🔒 Conseils pour un mot de passe solide :</p>
                         <ul>
@@ -169,7 +167,7 @@
                 </div>
             </div>
 
-            <!-- Boutons d'action -->
+            <!-- les boutons -->
             <div class="form-actions">
                 <button type="reset" class="btn btn-reset">
                     <span>🗑️</span> Réinitialiser
@@ -181,7 +179,7 @@
             </div>
         </form>
 
-        <!-- Message de succès (caché par défaut) -->
+        <!-- caché, on le montre quand l'inscription a marché -->
         <div class="success-message" id="successMessage" style="display: none;">
             <div class="success-icon">🎉</div>
             <h2>Inscription réussie !</h2>
@@ -191,7 +189,6 @@
         </div>
     </div>
 
-    <!-- Lien vers le fichier JavaScript externe -->
     <script src="../commun.js"></script>
     <script src="script.js"></script>
 </body>

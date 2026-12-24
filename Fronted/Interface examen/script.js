@@ -1,19 +1,17 @@
 const $ = id => document.getElementById(id);
 const examenId = Number(parametre("examen"));
-let examen = null;      // réponse de start-exam
-let courante = 0;       // question affichée
+let examen = null;      // ce que start-exam nous a répondu
+let courante = 0;       // la question qu'on regarde
 let rendue = false;
 const reponses = {};    // question_id -> { option_id, texte }
 const aEnvoyer = new Set();
 
-// ==========================
-// DÉMARRAGE
-// ==========================
+// Le début de l'examen
 (async () => {
   const infos = await api("my-exams");
   const e = infos.examens.find(x => x.id == examenId);
   if (!e) { aller("etudiant"); return; }
-  if (e.session_id) { commencer(); return; } // reprise après un rechargement
+  if (e.session_id) { commencer(); return; } // si la page a été rechargée, on reprend où on en était
   $("titre").textContent = e.titre;
   $("description").textContent = e.description || "";
   $("duree").textContent = e.duree;
@@ -45,9 +43,7 @@ async function commencer() {
   surveillerVisage();
 }
 
-// ==========================
-// QUESTIONS
-// ==========================
+// Les questions
 const estRemplie = q => Boolean(reponses[q.id]?.option_id || reponses[q.id]?.texte?.trim());
 
 function afficher(i) {
@@ -83,9 +79,7 @@ function majSommaire() {
 $("precedent").addEventListener("click", () => afficher(courante - 1));
 $("suivant").addEventListener("click", () => afficher(courante + 1));
 
-// ==========================
-// ENREGISTREMENT AUTOMATIQUE
-// ==========================
+// L'enregistrement automatique, comme ça une coupure ne fait rien perdre
 function noter(q, r) {
   reponses[q.id] = r;
   aEnvoyer.add(q.id);
@@ -103,7 +97,7 @@ function envoyer() {
         await api("save-answer", { session_id: examen.session_id, question_id: id, ...reponses[id] });
         $("etat").textContent = "Réponses enregistrées.";
       } catch (err) {
-        if (err.code === 409) { terminer(); break; } // copie fermée par le serveur
+        if (err.code === 409) { terminer(); break; } // le serveur a fermé la copie
         aEnvoyer.add(id);
         $("etat").textContent = "Connexion perdue : nouvel essai automatique, ne fermez pas la page.";
         break;
@@ -113,14 +107,12 @@ function envoyer() {
 }
 setInterval(() => { if (aEnvoyer.size && !rendue) envoyer(); }, 4000);
 
-// ==========================
-// REMISE DE LA COPIE
-// ==========================
+// La remise de la copie
 async function terminer() {
   if (rendue) return;
   rendue = true;
   $("rendre").disabled = true;
-  // Toutes les réponses partent avant la remise
+  // on envoie toutes les réponses avant de rendre
   for (const q of examen.questions) if (reponses[q.id] && (reponses[q.id].option_id || reponses[q.id].texte != null)) {
     const { option_id, texte } = reponses[q.id];
     await api("save-answer", { session_id: examen.session_id, question_id: q.id, ...(option_id ? { option_id } : { texte: texte || "" }) }).catch(() => {});
@@ -143,9 +135,7 @@ $("rendre").addEventListener("click", () => {
   setTimeout(() => { confirme = false; if (!rendue) $("rendre").textContent = "Rendre ma copie"; }, 6000);
 });
 
-// ==========================
-// TIMER D'EXAMEN (la vraie limite est vérifiée par le serveur)
-// ==========================
+// Le temps qui reste. C'est juste pour l'affichage, le serveur vérifie de son côté
 function lancerChrono() {
   const fin = Date.now() + examen.restant * 1000;
   const horloge = setInterval(tic, 1000);
@@ -158,9 +148,7 @@ function lancerChrono() {
   tic();
 }
 
-// ==========================
-// ANTI-TRICHE : COMPORTEMENT
-// ==========================
+// Anti-triche : ce que fait l'étudiant sur la page
 const MESSAGES = {
   fenetre: "vous avez quitté la fenêtre d'examen", plein_ecran: "vous êtes sorti du plein écran", clic_droit: "clic droit interdit",
   copier_coller: "copier-coller interdit", outils: "raccourci interdit", camera: "caméra coupée ou refusée",
@@ -186,14 +174,12 @@ function surveillerComportement() {
     const touche = e.key.toLowerCase();
     if (touche === "f12" || (e.ctrlKey && ["u", "s", "p"].includes(touche)) || (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(touche))) bloquer("outils")(e);
   });
-  // Le navigateur n'accepte le plein écran qu'après un clic
+  // le navigateur refuse le plein écran si la personne n'a pas cliqué avant
   document.addEventListener("click", () => { if (!document.fullscreenElement && !rendue) document.documentElement.requestFullscreen?.().catch(() => {}); });
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) signaler("plein_ecran"); });
 }
 
-// ==========================
-// ANTI-TRICHE : RECONNAISSANCE FACIALE
-// ==========================
+// Anti-triche : le visage
 async function surveillerVisage() {
   const etat = (texte, ok) => { $("faceStatus").textContent = (ok ? "✅ " : "❌ ") + texte; $("faceStatus").parentElement.style.borderLeftColor = ok ? "#22c55e" : "#f87171"; };
   let flux;
@@ -218,7 +204,7 @@ async function surveillerVisage() {
       else if (visages.length > 1) constat = "plusieurs_visages";
       else if (examen.empreinte && !Visage.memePersonne(visages[0], examen.empreinte)) constat = "visage_inconnu";
       etat(NOMS[constat] || (examen.empreinte ? "Visage reconnu, candidat validé" : "Visage présent"), !constat);
-      if (constat && constat === precedent) signaler(constat); // deux constats de suite, pour ignorer un simple mouvement
+      if (constat && constat === precedent) signaler(constat); // il faut le voir deux fois de suite, sinon tourner la tête suffisait à déclencher une alerte
     } catch (err) { console.warn("Analyse du visage :", err.message); }
     precedent = constat;
     setTimeout(verifier, 5000);
